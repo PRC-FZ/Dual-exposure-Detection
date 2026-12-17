@@ -1,0 +1,25 @@
+# Example: Normal RGB (visible light) dataset
+# Usage:
+#   train: yolo train data=example-rgb.yaml
+#   infer: yolo predict data=example-rgb.yaml
+
+path: ../datasets/example-rgb
+
+# Train/val splits
+train: images/train
+val: images/val
+infer: images/test       # optional, falls back to val if omitted
+
+# Classes
+names:
+  0: person
+  1: car
+  2: dog
+
+# Directory structure:
+# example-rgb/
+#   images/train/*.jpg
+#   images/val/*.jpg
+#   images/test/*.jpg
+#   labels/train/*.txt
+#   labels/val/*.txt

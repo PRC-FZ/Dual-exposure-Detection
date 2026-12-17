@@ -1,0 +1,40 @@
+# MGDS-NoMB: Ablation — replace MultiBranch with C3k2
+# Tests: do MultiBranch multi-scale branches matter?
+channels: 2
+nc: 2
+scales:
+  n: [0.50, 0.50, 1024]
+
+backbone:
+  - [-1, 1, DualConv, [64, 3, 2]]           # 0: /2
+  - [-1, 1, MotionGate, [64]]                # 1: gate
+  - [-1, 1, DualConv, [128, 3, 2]]          # 2: /4
+  - [-1, 1, MotionGate, [128]]               # 3: gate
+  - [-1, 1, DualFusion, [192]]              # 4: fuse → 96ch (P2 /4)
+
+  # P2 — C3k2 replaces MultiBranch
+  - [-1, 2, C3k2, [192, True]]              # 5: P2 (was MultiBranch)
+
+  # P3 /8
+  - [-1, 1, Conv, [256, 3, 2]]              # 6: /8
+  - [-1, 2, C3k2, [256, True]]              # 7: P3
+
+  # P3 — C3k2 replaces MultiBranch
+  - [-1, 2, C3k2, [256, True]]              # 8: P3 (was MultiBranch)
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]     # 9: P3 up
+  - [[-1, 5], 1, Concat, [1]]                       # 10: +P2
+  - [-1, 2, C3k2, [128, False]]                     # 11: P2 merged
+
+  # P2 head — C3k2 replaces MultiBranch
+  - [-1, 2, C3k2, [128, True]]                      # 12: P2 head (was MultiBranch)
+
+  - [-1, 1, Conv, [128, 3, 2]]                      # 13: P2 down
+  - [[-1, 8], 1, Concat, [1]]                       # 14: +P3 head
+  - [-1, 2, C3k2, [192, True]]                      # 15: P3 merged
+
+  # P3 head — C3k2 replaces MultiBranch
+  - [-1, 2, C3k2, [256, True]]                      # 16: P3 head (was MultiBranch)
+
+  - [[12, 16], 1, Detect, [nc]]                     # 17: P2/4, P3/8

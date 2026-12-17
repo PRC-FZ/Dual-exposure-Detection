@@ -1,0 +1,13 @@
+# Multi-source example: visible (3ch) + infrared (1ch) + depth (1ch), total 5 channels.
+path: ../datasets/example_vis_ir_depth
+modality_channels: [3, 1, 1]
+train:
+  - train/images_vis
+  - train/images_ir
+  - train/images_depth
+val:
+  - val/images_vis
+  - val/images_ir
+  - val/images_depth
+names:
+  0: target

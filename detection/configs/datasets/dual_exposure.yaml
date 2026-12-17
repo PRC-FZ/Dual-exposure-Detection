@@ -1,0 +1,13 @@
+modality_channels:
+- 1
+- 1
+names:
+  0: star
+  1: debris
+path: ../datasets/debris_sim
+train:
+- train/images
+- train/long_images
+val:
+- val/images
+- val/long_images

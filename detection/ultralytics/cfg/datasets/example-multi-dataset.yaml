@@ -1,0 +1,49 @@
+# Example: Multi-modal + Multi-dataset (pooled) training
+# Pairs images from multiple datasets, each with its own vis+ir modality folders.
+# Total input channels = 3 + 1 = 4
+#
+# Usage:
+#   train: yolo train data=example-multi-dataset.yaml
+#   infer: yolo predict data=example-multi-dataset.yaml
+
+path: ../datasets
+
+# Modality channel counts (same across all datasets)
+modality_channels: [3, 1]
+
+# Multi-dataset multi-modal: each inner list is one dataset's modality group
+train:
+  - [datasetA/images_vis, datasetA/images_ir]      # Dataset A
+  - [datasetB/images_vis, datasetB/images_ir]      # Dataset B
+  - [datasetC/images_vis, datasetC/images_ir]      # Dataset C
+
+val:
+  - [datasetA/images_vis_val, datasetA/images_ir_val]
+
+infer:
+  - [datasetA/images_vis_test, datasetA/images_ir_test]
+
+names:
+  0: person
+  1: car
+  2: dog
+
+# Directory structure:
+# datasets/
+#   datasetA/
+#     images_vis/*.jpg     (visible, paired by filename with images_ir)
+#     images_ir/*.jpg      (infrared, same filenames)
+#     images_vis_val/*.jpg
+#     images_ir_val/*.jpg
+#     images_vis_test/*.jpg
+#     images_ir_test/*.jpg
+#     labels/*.txt          (shared labels for datasetA train)
+#     labels_val/*.txt
+#   datasetB/
+#     images_vis/*.jpg
+#     images_ir/*.jpg
+#     labels/*.txt
+#   datasetC/
+#     images_vis/*.jpg
+#     images_ir/*.jpg
+#     labels/*.txt

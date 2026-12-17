@@ -1,0 +1,12 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated datasets and training outputs (repository root only)
+/datasets/
+/runs/
+*.cache
+
+# Local environments
+/.venv/
+.DS_Store

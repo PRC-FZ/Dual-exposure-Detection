@@ -1,0 +1,38 @@
+# Example: Dual-modal dataset (visible + infrared) - most common setup
+# Total input channels = 3 + 1 = 4
+#
+# Usage:
+#   train: yolo train data=example-dual-modal.yaml
+#   infer: yolo predict data=example-dual-modal.yaml
+#   direct: model.predict(source=["vis_path", "ir_path"], channels=[3, 1])
+
+path: ../datasets/example-dual
+
+modality_channels: [3, 1]
+
+train:
+  - images_vis
+  - images_ir
+
+val:
+  - images_vis_val
+  - images_ir_val
+
+infer:
+  - images_vis_test
+  - images_ir_test
+
+names:
+  0: person
+  1: car
+
+# Directory structure:
+# example-dual/
+#   images_vis/*.jpg       (visible, same file names as ir)
+#   images_ir/*.jpg        (infrared, same file names as vis)
+#   images_vis_val/*.jpg
+#   images_ir_val/*.jpg
+#   images_vis_test/*.jpg
+#   images_ir_test/*.jpg
+#   labels/*.txt            (shared labels)
+#   labels_val/*.txt

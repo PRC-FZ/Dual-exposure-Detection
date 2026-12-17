@@ -1,0 +1,8 @@
+names:
+  0: star
+  1: debris
+path: ../datasets/debris_sim_highnoise_paired
+train:
+- val/long_images
+val:
+- val/long_images

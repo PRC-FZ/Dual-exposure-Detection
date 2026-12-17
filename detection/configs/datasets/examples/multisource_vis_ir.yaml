@@ -1,0 +1,14 @@
+# Multi-source example: visible (3ch) + infrared (1ch), total 4 channels.
+# Folder layout (files paired by identical filename):
+#   <root>/images_vis/*.png   <root>/images_ir/*.png
+#   <root>/labels/*.txt
+path: ../datasets/example_vis_ir
+modality_channels: [3, 1]
+train:
+  - train/images_vis
+  - train/images_ir
+val:
+  - val/images_vis
+  - val/images_ir
+names:
+  0: target

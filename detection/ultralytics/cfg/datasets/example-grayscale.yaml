@@ -1,0 +1,24 @@
+# Example: Single-channel grayscale dataset (e.g. infrared only)
+# Usage:
+#   train: yolo train data=example-grayscale.yaml
+#   infer: yolo predict data=example-grayscale.yaml
+
+path: ../datasets/example-ir
+
+# Single channel
+channels: 1
+
+train: images/train
+val: images/val
+infer: images/test
+
+names:
+  0: person
+  1: vehicle
+
+# Directory structure:
+# example-ir/
+#   images/train/*.jpg     (grayscale, 1 channel)
+#   images/val/*.jpg
+#   images/test/*.jpg
+#   labels/train/*.txt

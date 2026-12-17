@@ -1,0 +1,9 @@
+# Dataset for Single-S: short-exposure images (standard YOLO 3ch loading)
+path: ../datasets/debris_sim
+train:
+- train/images
+val:
+- val/images
+names:
+  0: star
+  1: debris

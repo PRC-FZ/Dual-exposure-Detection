@@ -1,0 +1,24 @@
+# MGDS-MG-V2: Naive-Concat backbone + MotionGate before first Conv
+# Isolates MG contribution: identical structure to naive-concat, only diff is MotionGate
+channels: 2
+nc: 2
+scales:
+  n: [0.50, 0.25, 1024]
+
+backbone:
+  - [-1, 1, MotionGate, [2]]                 # 0: gate on raw 2ch (1ch/stream)
+  - [-1, 1, Conv, [64, 3, 2]]               # 1: /2, 2ch→16
+  - [-1, 2, C3k2, [64, True]]               # 2: P2 /2
+  - [-1, 1, Conv, [128, 3, 2]]              # 3: /4, 16→32
+  - [-1, 2, C3k2, [128, True]]              # 4: P3 /4
+  - [-1, 1, Conv, [256, 3, 2]]              # 5: /8, 32→64
+  - [-1, 2, C3k2, [256, True]]              # 6: P4 /8
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 7: P4 up
+  - [[-1, 4], 1, Concat, [1]]                     # 8: +P3 C3k2
+  - [-1, 2, C3k2, [128, False]]                   # 9: P3 merged
+  - [-1, 1, Conv, [128, 3, 2]]                    # 10: down
+  - [[-1, 6], 1, Concat, [1]]                     # 11: +P4 C3k2
+  - [-1, 2, C3k2, [192, True]]                    # 12: P4 merged
+  - [[9, 12], 1, Detect, [nc]]                    # 13: P2/4, P3/8

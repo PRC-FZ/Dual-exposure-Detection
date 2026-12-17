@@ -1,0 +1,16 @@
+# Multispectral / hyperspectral example: one folder per band (1ch each).
+# Extend modality_channels and the train/val lists to any number of bands.
+path: ../datasets/example_bands
+modality_channels: [1, 1, 1, 1]
+train:
+  - train/band_01
+  - train/band_02
+  - train/band_03
+  - train/band_04
+val:
+  - val/band_01
+  - val/band_02
+  - val/band_03
+  - val/band_04
+names:
+  0: target

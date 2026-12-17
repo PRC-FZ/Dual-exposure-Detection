@@ -1,0 +1,28 @@
+# Ablation: Standard lightweight backbone + DualConv + MotionGate + MultiBranch
+# Full old architecture on lightweight backbone
+channels: 2
+nc: 2
+scales:
+  n: [0.50, 0.25, 1024]
+
+backbone:
+  - [-1, 1, DualConv, [64, 3, 2]]           # 0: /2
+  - [-1, 1, MotionGate, [64]]                # 1: MG
+  - [-1, 1, DualConv, [64, 3, 2]]           # 2: /4
+  - [-1, 1, MotionGate, [64]]                # 3: MG
+  - [-1, 1, DualFusion, [128]]              # 4: fuse → (P2 /4)
+  - [-1, 1, MultiBranch, [128, True]]       # 5: P2
+  - [-1, 1, Conv, [192, 3, 2]]              # 6: /8
+  - [-1, 2, C3k2, [192, True]]              # 7: P3
+  - [-1, 1, MultiBranch, [192, True]]       # 8: P3
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 5], 1, Concat, [1]]
+  - [-1, 2, C3k2, [128, False]]
+  - [-1, 1, MultiBranch, [128, True]]
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 8], 1, Concat, [1]]
+  - [-1, 2, C3k2, [192, True]]
+  - [-1, 1, MultiBranch, [256, True]]
+  - [[12, 16], 1, Detect, [nc]]

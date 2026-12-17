@@ -1,0 +1,46 @@
+# MGDS: Motion-Gated Dual Stream network
+# Asymmetric cross-modal architecture:
+#   DualConv → MotionGate → DualConv → MotionGate → DualFusion → MultiBranch
+#
+# MotionGate replaces CrossAttention with ASYMMETRIC gating:
+#   - Long-exposure features generate spatial + channel gates
+#   - Short-exposure features are enhanced/suppressed by motion cues
+#   - No symmetric mixing (which was the CrossAttention bottleneck)
+#
+# Key difference from dual-small: MotionGate instead of CrossAttention.
+# Key difference from dual-small-lga: asymmetric instead of learnable symmetric.
+
+channels: 2
+nc: 2
+scales:
+  n: [0.50, 0.25, 1024]
+
+backbone:
+  # Dual-stream stem with MotionGate
+  - [-1, 1, DualConv, [64, 3, 2]]           # 0: /2, 2ch→64ch (32 per stream)
+  - [-1, 1, MotionGate, [64]]                # 1: long→short asymmetric gate
+
+  - [-1, 1, DualConv, [128, 3, 2]]          # 2: /4, 64ch→128ch (64 per stream)
+  - [-1, 1, MotionGate, [128]]               # 3: long→short asymmetric gate
+
+  # Fusion: dual → single stream
+  - [-1, 1, DualFusion, [192]]              # 4: fuse streams → 192ch (P2 /4)
+  - [-1, 1, MultiBranch, [192, True]]       # 5: multi-scale refinement @ P2
+
+  # Single-stream backbone
+  - [-1, 1, Conv, [256, 3, 2]]              # 6: /8, 192→256 (P3 /8)
+  - [-1, 2, C3k2, [256, True]]              # 7: P3 feature refinement
+  - [-1, 1, MultiBranch, [256, True]]       # 8: multi-scale refinement @ P3
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]     # 9: P3 up
+  - [[-1, 5], 1, Concat, [1]]                       # 10: +P2 (MultiBranch output)
+  - [-1, 2, C3k2, [128, False]]                     # 11: P2 merged
+  - [-1, 1, MultiBranch, [128, True]]               # 12: multi-scale @ P2 head
+
+  - [-1, 1, Conv, [128, 3, 2]]                      # 13: P2 down
+  - [[-1, 8], 1, Concat, [1]]                       # 14: +P3 (MultiBranch output)
+  - [-1, 2, C3k2, [192, True]]                      # 15: P3 merged
+  - [-1, 1, MultiBranch, [256, True]]               # 16: multi-scale @ P3 head
+
+  - [[12, 16], 1, Detect, [nc]]                     # 17

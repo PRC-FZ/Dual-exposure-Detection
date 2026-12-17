@@ -1,0 +1,29 @@
+# Example: Multi-dataset pooling (NO modality_channels -> old behavior)
+# Images from all listed directories are pooled into one dataset
+#
+# Usage:
+#   train: yolo train data=example-multi-dataset-pool.yaml
+#   infer: yolo predict data=example-multi-dataset-pool.yaml
+
+path: ../datasets
+
+train:
+  - coco/images/train2017
+  - voc/images/train
+  - custom/images/train
+val: coco/images/val2017
+infer: custom/images/test
+
+names:
+  0: person
+  1: bicycle
+  2: car
+  3: motorcycle
+  # ... shared class list across all source datasets
+
+# Pooling behavior:
+# All images from coco/, voc/, custom/ are combined.
+# Labels follow standard ultralytics layout:
+#   coco/labels/train2017/*.txt
+#   voc/labels/train/*.txt
+#   custom/labels/train/*.txt

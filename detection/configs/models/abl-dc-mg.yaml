@@ -1,0 +1,30 @@
+# Ablation: Standard lightweight backbone + DualConv + MotionGate
+# Same backbone as naive-concat-lite, adds DualConv + MG
+channels: 2
+nc: 2
+scales:
+  n: [0.50, 0.25, 1024]
+
+backbone:
+  - [-1, 1, DualConv, [64, 3, 2]]           # 0: /2
+  - [-1, 1, MotionGate, [64]]                # 1: MG
+  - [-1, 1, DualConv, [64, 3, 2]]           # 2: /4
+  - [-1, 1, MotionGate, [64]]                # 3: MG
+  - [-1, 1, Conv, [64, 1, 1]]               # 4: 1x1 adjust
+  - [-1, 2, C3k2, [64, False, 0.25]]        # 5: P2 /4
+  - [-1, 1, Conv, [128, 3, 2]]              # 6: /8
+  - [-1, 2, C3k2, [128, False, 0.25]]       # 7: P3 /8
+  - [-1, 1, Conv, [256, 3, 2]]              # 8: /16
+  - [-1, 2, C3k2, [256, True]]              # 9: P4 /16
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 7], 1, Concat, [1]]
+  - [-1, 2, C3k2, [128, False]]
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 5], 1, Concat, [1]]
+  - [-1, 2, C3k2, [64, False]]
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [[-1, 12], 1, Concat, [1]]
+  - [-1, 2, C3k2, [128, True]]
+  - [[15, 18], 1, Detect, [nc]]

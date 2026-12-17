@@ -1,0 +1,49 @@
+# Example: Multi-modal dataset (visible + infrared + depth)
+# Each sample = paired images from all modalities concatenated along channel axis
+# Total input channels = 3 + 1 + 1 = 5
+#
+# Usage:
+#   train: yolo train data=example-multi-modal.yaml
+#   infer: yolo predict data=example-multi-modal.yaml
+
+path: ../datasets/example-multi-modal
+
+# Modality channel counts (parallel to train/val/infer lists)
+# modality_channels[0]=3 -> visible (first modality, BGR->RGB applied)
+# modality_channels[1]=1 -> infrared
+# modality_channels[2]=1 -> depth
+modality_channels: [3, 1, 1]
+
+train:
+  - images_vis          # visible light, 3ch, paired file names
+  - images_ir           # infrared, 1ch
+  - images_depth        # depth map, 1ch
+
+val:
+  - images_vis_val
+  - images_ir_val
+  - images_depth_val
+
+infer:
+  - images_vis_test
+  - images_ir_test
+  - images_depth_test
+
+names:
+  0: person
+  1: car
+  2: dog
+
+# Directory structure:
+# example-multi-modal/
+#   images_vis/*.jpg       (visible 3ch RGB)
+#   images_ir/*.jpg        (infrared 1ch, same file names as vis)
+#   images_depth/*.jpg     (depth 1ch, same file names as vis)
+#   images_vis_val/*.jpg
+#   images_ir_val/*.jpg
+#   images_depth_val/*.jpg
+#   images_vis_test/*.jpg
+#   images_ir_test/*.jpg
+#   images_depth_test/*.jpg
+#   labels/*.txt            (shared labels for ALL modalities)
+#   labels_val/*.txt

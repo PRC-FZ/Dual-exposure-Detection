@@ -1,0 +1,14 @@
+# Temporal example: several time samples / frames as separate sources.
+# For example, short exposure + two later frames, total 3 channels.
+path: ../datasets/example_temporal
+modality_channels: [1, 1, 1]
+train:
+  - train/t0
+  - train/t1
+  - train/t2
+val:
+  - val/t0
+  - val/t1
+  - val/t2
+names:
+  0: target
