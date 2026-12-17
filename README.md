@@ -79,8 +79,7 @@ Lightweight Space Debris Detection in Star Fields".
    image, YOLO labels, long-exposure labels, segmentation masks and a dataset
    YAML. Includes a paired high-noise validation-set generator.
 
-2. **`temporal_exposure_dataset/`** — new sliding-window video-based generator
-   from the JSSE exposure study:
+2. **`temporal_exposure_dataset/`** — new sliding-window video-based generator:
    - renders a continuous sequence of short-exposure frames with a
      photon/sensor noise model;
    - derives long exposures as sliding-window temporal means for several
